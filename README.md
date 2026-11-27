@@ -1,5 +1,14 @@
 # Autonomous AI-Powered DEEP Robotics Lynx M20 in a Construction-Site Environment
 
+![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-blue?logo=ros)
+![Gazebo Fortress](https://img.shields.io/badge/Gazebo-Fortress-orange)
+![Nav2](https://img.shields.io/badge/Navigation-Nav2_%2B_SLAM_Toolbox-green)
+![YOLOv8](https://img.shields.io/badge/AI-Ultralytics_YOLOv8-purple)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep_Learning-EE4C2C?logo=pytorch)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?logo=opencv)
+![Python 3](https://img.shields.io/badge/Python-3.10-3776AB?logo=python)
+![License](https://img.shields.io/badge/License-Apache_2.0-lightgrey)
+
 An end-to-end autonomous mobile robot (AMR) simulation featuring a custom **DEEP Robotics Lynx M20** 4-wheel robot operating in a realistic **construction-site environment** using **ROS 2 Humble**, **Ignition Gazebo Fortress**, **SLAM Toolbox**, **Nav2**, **Ultralytics YOLOv8**, and **LiDAR–Camera Sensor Fusion**.
 
 ---
