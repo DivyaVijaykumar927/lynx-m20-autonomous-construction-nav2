@@ -1,0 +1,19 @@
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Weights & temporary files
+*.pt
+*.onnx
+*.orig
+*.bak
+*.log
+.DS_Store

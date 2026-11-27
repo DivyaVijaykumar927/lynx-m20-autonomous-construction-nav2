@@ -1,0 +1,201 @@
+<?xml version="1.0"?>
+<robot name="m20" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="base_footprint"/>
+
+  <!-- base_link is 0.43 m above ground: 0.34 m leg standoff + 0.09 m wheel radius -->
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.43" rpy="0 0 0"/>
+  </joint>
+
+  <!-- M20 Main Body Chassis -->
+  <link name="base_link">
+    <inertial>
+      <mass value="16.0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.08" ixy="0.0" ixz="0.0" iyy="0.45" iyz="0.0" izz="0.48"/>
+    </inertial>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.65 0.28 0.14"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.65 0.28 0.14"/></geometry>
+      <material name="dark_metallic"><color rgba="0.25 0.25 0.3 1.0"/></material>
+    </visual>
+  </link>
+
+  <!-- Elevated LiDAR Mount (visual offset below ray plane so gpu_lidar rays pass freely) -->
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 -0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+      <material name="blue"><color rgba="0.1 0.4 0.9 1.0"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.1"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.0 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Front RGB Camera -->
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.05 0.12 0.04"/></geometry>
+      <material name="orange"><color rgba="0.9 0.4 0.1 1.0"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.1"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.34 0 0.04" rpy="0 0.22 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963"/>
+  </joint>
+
+  <!-- Leg Standoffs -->
+  <xacro:macro name="m20_leg" params="name x y">
+    <link name="leg_${name}">
+      <visual>
+        <origin xyz="0 0 -0.17" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.035" length="0.34"/></geometry>
+        <material name="silver"><color rgba="0.7 0.7 0.7 1.0"/></material>
+      </visual>
+      <inertial>
+        <mass value="0.5"/>
+        <origin xyz="0 0 -0.17"/>
+        <inertia ixx="0.005" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.001"/>
+      </inertial>
+    </link>
+    <joint name="joint_${name}" type="fixed">
+      <parent link="base_link"/>
+      <child link="leg_${name}"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:m20_leg name="fl" x="0.25" y="0.16"/>
+  <xacro:m20_leg name="fr" x="0.25" y="-0.16"/>
+  <xacro:m20_leg name="rl" x="-0.25" y="0.16"/>
+  <xacro:m20_leg name="rr" x="-0.25" y="-0.16"/>
+
+  <!-- Four Driven Wheels (lateral center-to-center separation = 2*(0.16+0.04) = 0.40 m) -->
+  <xacro:macro name="m20_wheel" params="name x y sign">
+    <link name="wheel_${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry><cylinder radius="0.09" length="0.06"/></geometry>
+        <material name="rubber"><color rgba="0.1 0.1 0.1 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry><cylinder radius="0.09" length="0.06"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="1.5"/>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <inertia ixx="0.0035" ixy="0" ixz="0" iyy="0.0035" iyz="0" izz="0.006"/>
+      </inertial>
+    </link>
+    <joint name="joint_wheel_${name}" type="continuous">
+      <parent link="leg_${name}"/>
+      <child link="wheel_${name}"/>
+      <origin xyz="0 ${sign * 0.04} -0.34" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="wheel_${name}">
+      <mu1>1.0</mu1>
+      <mu2>0.05</mu2>
+      <fdir1>1 0 0</fdir1>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:m20_wheel name="fl" x="0.25" y="0.16" sign="1"/>
+  <xacro:m20_wheel name="fr" x="0.25" y="-0.16" sign="-1"/>
+  <xacro:m20_wheel name="rl" x="-0.25" y="0.16" sign="1"/>
+  <xacro:m20_wheel name="rr" x="-0.25" y="-0.16" sign="-1"/>
+
+  <!-- ================= GAZEBO FORTRESS PLUGINS ================= -->
+  <gazebo>
+    <!-- 4-Wheel Skid-Steer / DiffDrive Controller & Odometry -->
+    <plugin filename="libignition-gazebo-diff-drive-system.so" name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>joint_wheel_fl</left_joint>
+      <left_joint>joint_wheel_rl</left_joint>
+      <right_joint>joint_wheel_fr</right_joint>
+      <right_joint>joint_wheel_rr</right_joint>
+      <wheel_separation>0.40</wheel_separation>
+      <wheel_radius>0.09</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <max_linear_acceleration>1.5</max_linear_acceleration>
+      <min_linear_acceleration>-1.5</min_linear_acceleration>
+      <max_angular_acceleration>1.5</max_angular_acceleration>
+      <min_angular_acceleration>-1.5</min_angular_acceleration>
+    </plugin>
+  </gazebo>
+
+  <!-- 360-degree LiDAR Sensor -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>20.0</update_rate>
+      <topic>/scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>25.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- Front RGB Camera Sensor -->
+  <gazebo reference="camera_link">
+    <sensor name="m20_camera" type="camera">
+      <always_on>true</always_on>
+      <update_rate>10.0</update_rate>
+      <topic>/m20/camera/image_raw</topic>
+      <gz_frame_id>camera_optical_frame</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.15</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.1</near><far>30.0</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>
